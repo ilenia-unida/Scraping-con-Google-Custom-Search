@@ -1,0 +1,778 @@
+{
+  "name": "Flusso 4",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1168,
+        416
+      ],
+      "id": "9fe73b1a-57eb-42ed-95d7-fa25f8e71215",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a98e01b5-d715-4c0e-9c4a-947f6461e70a",
+              "name": "keyword",
+              "value": "SEO Specialist",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -928,
+        416
+      ],
+      "id": "a9e1945b-b2ee-43ae-8d5f-5e2e785273e5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "cx",
+              "value": "f37403b612a1940ad"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.keyword }} site:linkedin.com/in"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "start",
+                    "value": "={{ $response.body?.queries?.nextPage?.[0]?.startIndex || 1 }}"
+                  }
+                ]
+              },
+              "limitPagesFetched": true,
+              "maxRequests": 3
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -672,
+        416
+      ],
+      "id": "02208513-de9c-44c7-8be7-f4ea56fb8fca",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "lnRam60a5HBVdI9A",
+          "name": "Query Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dd75944f-034e-48f2-bf3d-a5b48c1080d5",
+              "leftValue": "={{ $json.items?.length || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -416,
+        416
+      ],
+      "id": "669033b1-6941-475c-8569-d20492175857",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=System: Restituisci solo un array JSON puro dei risultati, con i campi:\n- Nome\n- Posizione\n- URL\n\nHuman:\nEcco i dati da analizzare:\n{{ $json.agentInput }}\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        400
+      ],
+      "id": "588c5232-fa02-4808-93c8-bc2be5850725",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        384,
+        640
+      ],
+      "id": "7088ed23-cbfa-43b7-b83b-c8ae90838c0b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6xAGhA9zHQNia7ZG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app2Nowjd82sTwnxO",
+          "mode": "list",
+          "cachedResultName": "Persone",
+          "cachedResultUrl": "https://airtable.com/app2Nowjd82sTwnxO"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblFNazccEF5zC032",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/app2Nowjd82sTwnxO/tblFNazccEF5zC032"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{$json[\"Nome\"]}}",
+            "Posizione": "={{$json[\"Posizione\"]}}",
+            "Url": "={{$json[\"URL\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Posizione",
+              "displayName": "Posizione",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Azienda",
+              "displayName": "Azienda",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Città",
+              "displayName": "Città",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        400
+      ],
+      "id": "8a56476c-3a34-4ad2-aeda-df58d0944481",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2QKNouJknktmrI6L",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "19f1e326-9135-4c28-b6a0-2b7efda6bead",
+              "name": "status",
+              "value": "Nessun risultato da Google",
+              "type": "string"
+            },
+            {
+              "id": "8282fe8f-a085-48da-a38a-dfa4f9ef022d",
+              "name": "keyword",
+              "value": "={{ $json.keyword }}",
+              "type": "string"
+            },
+            {
+              "id": "f3b725e7-b2db-48e1-900b-ccaebdf5b0cd",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        624
+      ],
+      "id": "2fe95c37-e5fc-439e-ac2f-319d57543add",
+      "name": "No Results"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjER7PGvjDSqAHQ",
+          "mode": "list",
+          "cachedResultName": "Errori Workflow",
+          "cachedResultUrl": "https://airtable.com/appjER7PGvjDSqAHQ"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbltRZB4E7Er9dZ49",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appjER7PGvjDSqAHQ/tbltRZB4E7Er9dZ49"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json.timestamp}}",
+            "Status": "={{$json.status}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Keyword",
+              "displayName": "Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -864,
+        672
+      ],
+      "id": "e3d390b4-2ecf-4b5a-8075-aa7e055c2710",
+      "name": "Create a record1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2QKNouJknktmrI6L",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let output = [];\ntry {\n    // Rimuovi eventuali backticks e testo extra\n    const rawText = $json.output || \"[]\";\n    const cleaned = rawText.replace(/```json|```|format_final_json_response\\(json_data=|^\\)|\\)$/g, '').trim();\n    const parsed = JSON.parse(cleaned);\n\n    output = parsed.map(item => ({\n        json: {\n            Nome: item.Nome || \"\",\n            Posizione: item.Posizione || \"\",\n            URL: item.URL || \"\"\n        }\n    })).filter(i => i.json.Nome !== \"\");\n\n} catch(e) {\n    output = [];\n}\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        400
+      ],
+      "id": "ab8bb895-f66f-4510-b7b4-c655c612434c",
+      "name": "Code Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prendi solo i risultati effettivi da Google\nconst rawItems = items.flatMap(item => item.json.items || []);\nreturn rawItems.map(i => ({\n    json: {\n        Nome: i.title?.trim() || \"\",\n        Posizione: i.snippet?.trim() || \"\",\n        URL: i.link?.trim() || \"\"\n    }\n})).filter(i => i.json.Nome !== \"\");\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        400
+      ],
+      "id": "575fd102-bd1e-44f2-b86b-52218e682cdd",
+      "name": "Pulizia risultati Google Search"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanedItems = items.map(i => i.json);\nreturn [{\n    json: {\n        agentInput: JSON.stringify(cleanedItems)\n    }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        400
+      ],
+      "id": "8dfc462e-436f-4de2-861f-f39dc677c160",
+      "name": "Prepara l'input per l'agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Limitiamo il numero di righe a 5 (modifica il numero se vuoi di più)\nreturn items.slice(0, 5);\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        400
+      ],
+      "id": "77cf4adf-a034-426b-bc05-a70ee5930891",
+      "name": "Limita i risultati"
+    },
+    {
+      "parameters": {
+        "content": "🕒 1. Schedule Trigger\n\n🔹 Avvia il flusso ogni giorno alle 17:00.",
+        "height": 128,
+        "width": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1200,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "5009ae7c-dfdd-4999-b0f9-1869ec802382",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "✏️ 2. Edit Fields (Set)\n\n🔹 Imposta la keyword = “SEO Specialist” per la ricerca.",
+        "height": 128,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -976,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "5d929fc1-02a1-41e4-a047-0464dec67f20",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "🌐 3. HTTP Request\n\n🔹 Interroga Google Custom Search con la keyword → ottiene risultati LinkedIn.\n",
+        "height": 128,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "38f17d8f-5535-472d-b37c-65b6ebd9a9fc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "⚖️ 4. If\n\n🔹 Verifica se ci sono risultati \n➡️ Se sì, prosegue → altrimenti si ferma.",
+        "height": 128,
+        "width": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "d3dc1e5f-6bc7-47b2-9eea-118f79541625",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "🧹 5. Pulizia risultati Google Search \n\n🔹 Estrae da ogni risultato solo:\nNome \nPosizione \nURL\n🔹 Elimina record vuoti o duplicati.",
+        "height": 144,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "4ae0efa3-6d0d-4995-bd29-e93698fa2dde",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "🧱 6. Prepara input per l’agent (Code)\n\n🔹 Converte i risultati puliti in stringa JSON (agentInput) per l’AI.",
+        "height": 128,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "33594136-a13c-42e2-ab2b-be4366c69727",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "🧠 7. AI Agent\n\n🔹 Usa Google Gemini per analizzare e formattare i dati.\n🔹 Restituisce solo un array JSON pulito (Nome, Posizione, URL).",
+        "height": 144
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "e3568f12-98c0-42db-9308-f818bec9d61b",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "🤖 8. Google Gemini Chat Model\n\n🔹 Modello AI collegato all’agent → elabora il testo e genera la risposta strutturata.",
+        "height": 128,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        784
+      ],
+      "typeVersion": 1,
+      "id": "7f93b9df-9db5-4bef-8286-6886571a33c9",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "💾 9. Code Parser\n\n🔹 Pulisce l’output dell’AI (rimuove json ecc.).\n🔹 Converte la risposta in vero JSON n8n.",
+        "height": 144,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        688,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "b96c1732-b55d-4865-8a8a-b7428581523d",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "✂️ 10. Limita i risultati (Code)\n\n🔹 Mantiene solo i primi 5 risultati da salvare.",
+        "height": 144,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        928,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "8c3bcb08-cfb1-4fc9-b152-de267ee4b019",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "📊 11. Create a record (Airtable)\n\n🔹 Inserisce i dati finali in Airtable:\nNome, Posizione, Url.",
+        "height": 144,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "6067606e-83a1-449c-8149-9b8de34fb41e",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "=================================================================🧩 ESERCIZIO BASE – Flusso n8n: Ricerca LinkedIn e Inserimento in Airtable=====================================================================================================================",
+        "height": 96,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "ef94e0e3-63d9-429f-9bd3-b23db858849c",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "🧩 Sticky note — Test gestione errori\n\nPer simulare il caso di nessun risultato da Google, ho modificato temporaneamente la condizione del nodo If, impostando l’operatore su “is equal (=) 0” invece di “is greater than (>) 0”.\nIn questo modo il flusso ha seguito il ramo “No Results”, permettendo di verificare che la parte di gestione errori funzioni correttamente e registri i dati nella tabella “Errori Workflow” di Airtable.",
+        "height": 288,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        736
+      ],
+      "typeVersion": 1,
+      "id": "b9106b36-8eb0-4fe2-8fd4-6c473bed555f",
+      "name": "Sticky Note12"
+    }
+  ],
+  "pinData": {
+    "Edit Fields": [
+      {
+        "json": {
+          "keyword": "SEO Specialist"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Pulizia risultati Google Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Results": {
+      "main": [
+        [
+          {
+            "node": "Create a record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Parser": {
+      "main": [
+        [
+          {
+            "node": "Limita i risultati",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pulizia risultati Google Search": {
+      "main": [
+        [
+          {
+            "node": "Prepara l'input per l'agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepara l'input per l'agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limita i risultati": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "96e07986-a4d4-42b7-bb78-a0b8ae2f2b8b",
+  "meta": {
+    "instanceId": "3eade08974c65ea0e714de990b1c4d4deb3f525e0d19f574aa90538cacfd42e4"
+  },
+  "id": "2WVPj2OezXoVcKNM",
+  "tags": []
+}
